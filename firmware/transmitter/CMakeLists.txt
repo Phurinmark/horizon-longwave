@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.13)
+set(PICO_BOARD pico CACHE STRING "")
+include(pico_sdk_import.cmake)
+project(hlw_transmitter C CXX ASM)
+set(CMAKE_C_STANDARD 11)
+pico_sdk_init()
+
+add_executable(hlw_transmitter main.c usb_descriptors.c ../common/sx1278.c)
+target_include_directories(hlw_transmitter PRIVATE ${CMAKE_CURRENT_LIST_DIR} ${CMAKE_CURRENT_LIST_DIR}/../common)
+target_compile_options(hlw_transmitter PRIVATE -Wall -Wno-unused-function)
+target_link_libraries(hlw_transmitter pico_stdlib pico_rand pico_unique_id hardware_spi hardware_flash tinyusb_device)
+pico_add_extra_outputs(hlw_transmitter)

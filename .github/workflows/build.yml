@@ -1,0 +1,76 @@
+name: build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib cmake
+      - name: Pico SDK 2.1.1
+        run: |
+          git clone --depth 1 -b 2.1.1 https://github.com/raspberrypi/pico-sdk.git $HOME/pico-sdk
+          git -C $HOME/pico-sdk submodule update --init --depth 1 lib/tinyusb
+      - name: Protocol test
+        run: gcc -Wall firmware/test/test_protocol.c -Ifirmware/common -o test_protocol && ./test_protocol
+      - name: Build transmitter and receiver
+        env: { PICO_SDK_PATH: /home/runner/pico-sdk }
+        run: |
+          for b in transmitter receiver; do
+            cmake -S firmware/$b -B build/$b -DCMAKE_BUILD_TYPE=Release
+            cmake --build build/$b -j4
+          done
+          mkdir -p out
+          cp build/transmitter/hlw_transmitter.uf2 out/HorizonLongWave-transmitter-pico.uf2
+          cp build/receiver/hlw_receiver.uf2 out/HorizonLongWave-receiver-rp2040-tiny.uf2
+      - uses: actions/upload-artifact@v4
+        with: { name: firmware, path: out/*.uf2 }
+
+  app-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - name: Publish
+        run: dotnet publish app/HorizonLongWave/HorizonLongWave.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path publish/* -DestinationPath HorizonLongWave-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: app-windows, path: HorizonLongWave-windows-x64.zip }
+
+  app-screenshots:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - name: Render every screen headless
+        run: dotnet run --project app/HorizonLongWave/HorizonLongWave.csproj -c Release -- --shots shots
+      - uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: shots/*.png }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [firmware, app-windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Publish release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Horizon Long Wave $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md || \
+          gh release upload "$GITHUB_REF_NAME" dist/* --clobber

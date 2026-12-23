@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.13)
+set(PICO_BOARD waveshare_rp2040_tiny CACHE STRING "")
+include(pico_sdk_import.cmake)
+project(hlw_receiver C CXX ASM)
+set(CMAKE_C_STANDARD 11)
+pico_sdk_init()
+
+add_executable(hlw_receiver main.c ../common/sx1278.c)
+target_include_directories(hlw_receiver PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../common)
+target_compile_options(hlw_receiver PRIVATE -Wall -Wno-unused-function)
+target_link_libraries(hlw_receiver pico_stdlib pico_unique_id hardware_spi hardware_i2c hardware_pwm hardware_flash)
+pico_add_extra_outputs(hlw_receiver)
