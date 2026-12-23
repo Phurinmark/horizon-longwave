@@ -63,7 +63,7 @@ public sealed class SplashView : Panel
         At(5300, Finish);
     }
 
-    public void ShowLogoNow() => _logo.Opacity = 1;   // screenshot mode
+    public void ShowLogoNow() { foreach (var t in _timers) t.Stop(); _done = true; _logo.Opacity = 1; }   // screenshot mode
 
     void At(int ms, Action a)
     {

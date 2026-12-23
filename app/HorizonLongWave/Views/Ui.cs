@@ -162,10 +162,14 @@ public static class Ui
             _fill.Background = B(c);
             Children.Add(_fill);
         }
-        public void Set(double v)
+        double _v;
+        protected override Size ArrangeOverride(Size finalSize) { var r = base.ArrangeOverride(finalSize); Place(finalSize.Width); return r; }
+        public void Set(double v) { _v = Math.Clamp(v, -1, 1); Place(Bounds.Width); }
+        void Place(double width)
         {
-            v = Math.Clamp(v, -1, 1);
-            double w = Bounds.Width / 2;
+            double v = _v;
+            if (width <= 0) return;
+            double w = width / 2;
             _fill.Width = Math.Abs(v) * w;
             _fill.Margin = new Thickness(v < 0 ? w - _fill.Width : w, 0, 0, 0);
         }
