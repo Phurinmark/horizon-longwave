@@ -1,4 +1,4 @@
-First release: Windows app, Pico transmitter and RP2040-Tiny receiver firmware.
+Version 1.1: the Windows app rebuilt on the Horizon RC dashboard, with FPV. Firmware unchanged from 1.0.
 
 - The Horizon RC dashboard: full-screen FPV from an EasyCap or AV-to-HDMI capture card (found by itself), link readouts with data age, video and data recording.
 - Garage: vehicle type, then your cars, with arrows. Car setup and pairing; the setup page zooms to the front wheel for steering and the rear wheel for throttle.

@@ -7,7 +7,7 @@ Windows app  ──USB MIDI──▶  Pico transmitter  ──LoRa 433 MHz──
  (keyboard / Xbox)            (Ra-02)                                (Ra-02 + LSM6DS3)
 ```
 
-## What's in 1.0
+## What's in 1.1
 
 - **App (Windows):** the Horizon RC dashboard: FPV video from a USB capture card (EasyCap or AV-to-HDMI, found by itself), glass overlays with link quality, signal, data age and packet rate, video and data recording. Before driving: startup animation, a garage (vehicle type, then your cars), first-time car setup and pairing, and a car setup page that zooms to the part you're adjusting. Xbox controller and keyboard with separate remapping, and rumble.
 - **Transmitter firmware (Raspberry Pi Pico):** shows up as a USB MIDI device called *Horizon Long Wave TX*, so the same firmware can later talk to an iPad app.
@@ -21,8 +21,8 @@ Grab the latest files from **Releases**:
 
 | File | Goes on |
 |---|---|
-| `HorizonLongWave-1.0.0-Windows-setup.exe` | Your PC. Installs and adds a Start menu entry. |
-| `HorizonLongWave-1.0.0-Windows-portable.exe` | Your PC, without installing: just run it. |
+| `HorizonLongWave-1.1.0-Windows-setup.exe` | Your PC. Installs and adds a Start menu entry. |
+| `HorizonLongWave-1.1.0-Windows-portable.exe` | Your PC, without installing: just run it. |
 | `HorizonLongWave-transmitter-pico.uf2` | The transmitter Pico. Hold BOOTSEL while plugging in, then drop the file on the RPI-RP2 drive. |
 | `HorizonLongWave-receiver-rp2040-tiny.uf2` | The car's RP2040-Tiny, same way (BOOT button on the adapter). |
 

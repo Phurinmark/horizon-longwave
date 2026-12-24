@@ -85,7 +85,6 @@ jobs:
         run: |
           TAG="v$(cat VERSION)"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release delete-asset "$TAG" HorizonLongWave-windows-x64.zip -y 2>/dev/null || true   # the 1.0 C# build, replaced by the Electron app
             gh release upload "$TAG" dist/* --clobber
           else
             gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Horizon Long Wave $TAG" --notes-file RELEASE_NOTES.md

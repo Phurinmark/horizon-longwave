@@ -1,7 +1,7 @@
 {
   "name": "horizon-longwave",
   "productName": "Horizon Long Wave",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Horizon Long Wave: LoRa RC car dashboard with FPV for Windows",
   "author": "Mark",
   "main": "main.js",
