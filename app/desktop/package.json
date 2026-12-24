@@ -1,0 +1,20 @@
+{
+  "name": "horizon-longwave",
+  "productName": "Horizon Long Wave",
+  "version": "1.0.0",
+  "description": "Horizon Long Wave: LoRa RC car dashboard with FPV for Windows",
+  "author": "Mark",
+  "main": "main.js",
+  "private": true,
+  "scripts": { "start": "electron .", "dist": "electron-builder --win --x64 --publish never" },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.mark.horizonlongwave",
+    "productName": "Horizon Long Wave",
+    "files": ["main.js", "www/**/*", "icons/**/*"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["nsis", "portable"], "icon": "icons/icon.png" },
+    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "HorizonLongWave-${version}-Windows-setup.exe", "shortcutName": "Horizon Long Wave" },
+    "portable": { "artifactName": "HorizonLongWave-${version}-Windows-portable.exe" }
+  }
+}

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Horizon Long Wave</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="front.css">
+</head>
+<body data-state="none" data-screen="splash">
+
+<!-- ================= front: splash, garage, add car, car setup ================= -->
+<section class="screen" id="splash" aria-label="Starting">
+  <div class="sp sp-logo" id="spLogo">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M20 62h60M32 62a18 18 0 0 1 36 0"/><path class="red" d="M34 72h32M42 80h16"/></svg>
+    <h1>HORIZON</h1><p>LONG WAVE</p>
+  </div>
+  <div class="sp sp-credits" id="spCredits">
+    <p class="built">BUILT WITH</p>
+    <div class="names"><span>Horizon RC</span><span>Electron</span><span>Raspberry Pi Pico SDK</span><span>TinyUSB</span><span>Semtech LoRa</span></div>
+    <p class="by" id="spVer">Horizon RC · version 1.0</p>
+  </div>
+</section>
+
+<section class="screen garage" id="garage" aria-label="Garage">
+  <div class="beam" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div>
+  <header class="g-top">
+    <button class="round" id="gBack" aria-label="Back to vehicle type" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="brand">HORIZON LONG WAVE</span>
+  </header>
+  <div class="g-stage" id="gStage"></div>
+  <button class="arrow left" id="gL" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <button class="arrow right" id="gR" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+  <div class="g-info"><div class="g-name"><span id="gName"></span><span class="badge" id="gBadge" hidden></span></div><div class="g-sub" id="gSub"></div></div>
+  <div class="dots" id="gDots"></div>
+  <button class="btn prominent big g-select" id="gSelect">Select</button>
+</section>
+
+<section class="screen setup" id="setup" aria-label="Car setup">
+  <div class="beam" aria-hidden="true"></div>
+  <div class="s-car" id="sCarBox"><img id="sCar" alt=""></div>
+  <header class="s-top">
+    <button class="round" id="sBack" aria-label="Back to the garage"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><h2 id="sName">Car</h2><p id="sStatus">--</p></div>
+  </header>
+  <aside class="s-card glass" id="sCard"></aside>
+  <button class="btn prominent big s-ready" id="sReady">Ready</button>
+</section>
+
+<div class="scrim front" id="addScrim" hidden></div>
+<aside class="add glass" id="add" role="dialog" aria-modal="true" aria-labelledby="addTitle" hidden>
+  <header><h2 id="addTitle">New Car</h2><span id="addStep">Step 1 of 2</span></header>
+  <div class="add-body" id="addBody"></div>
+  <footer><button class="btn" id="addCancel">Cancel</button><span></span><button class="btn prominent" id="addNext">Next</button></footer>
+</aside>
+
+<!-- ================= drive: the Horizon RC dashboard ================= -->
+<main class="stage" id="stage">
+  <video id="vid" autoplay playsinline muted></video>
+  <div class="novideo" id="novideo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8A2.5 2.5 0 0 1 16 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-8A2.5 2.5 0 0 1 3 16.5z"/><path d="M16 10.2l4.2-2.6c.4-.3 1 0 1 .5v7.8c0 .5-.6.8-1 .5L16 13.8"/></svg>
+    <h2>No Video</h2>
+    <p>Connect the capture card to see the car's camera.</p>
+    <button class="btn" id="bCam">Choose Capture Card</button>
+  </div>
+</main>
+
+<header class="top drive-ui">
+  <button class="glass tool garagebtn" id="bGarage" aria-label="Garage" title="Back to the garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="glass status" id="plate" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span><span id="plateText">No Data</span>
+  </div>
+  <div class="glass group meta">
+    <span class="meta-item" id="cMode">--</span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="meta-item" id="cLink"><span class="lq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="cLinkText">No Link</span></span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="meta-item" id="cRadio" title="Radio: spreading factor and bandwidth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0M12 12v8"/></svg><span id="cRadioText">--</span></span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="meta-item" id="cAssist" title="Steering assist strength"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><span id="cAssistText">--</span></span>
+  </div>
+  <div class="glass group tools">
+    <button class="tool" id="bRec" aria-label="Record" title="Record (R)"><span class="rec" aria-hidden="true"></span></button>
+    <button class="tool" id="bFull" aria-label="Full Screen" title="Full Screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4H20v5.5M20 4l-6 6M9.5 20H4v-5.5M4 20l6-6"/></svg></button>
+    <button class="tool" id="bSet" aria-label="Settings" title="Settings (S)" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8.5M17.5 7H20M4 17h2.5M11.5 17H20"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></svg></button>
+  </div>
+</header>
+
+<div class="banner glass drive-ui" id="warn" role="status" hidden></div>
+
+<aside class="glass puck drive-ui" id="puck" aria-label="Link">
+  <div class="assist-live">
+    <div class="as-head"><span>Assist</span><b id="asVal">--</b></div>
+    <input type="range" id="asSlide" min="0" max="100" step="1" aria-label="Assist strength">
+    <div class="as-bar"><span class="lbar"><b id="asAct"></b></span><span id="asActT">Correction</span></div>
+  </div>
+  <div class="stats">
+    <div class="st"><b id="rLq">--</b><span>Link %</span></div>
+    <div class="st"><b id="rRssi">--</b><span>dBm</span></div>
+    <div class="st" title="Link quality the car sees from the transmitter"><b id="rLqb">--</b><span>Car %</span></div>
+    <div class="st"><b id="rSnr">--</b><span>SNR dB</span></div>
+    <div class="st"><b id="rYaw">--</b><span>Yaw</span></div>
+    <div class="st"><b id="rRough">--</b><span>Rough</span></div>
+    <div class="st" title="How old the newest message from the car is"><b id="rAge">--</b><span>Data ms</span></div>
+    <div class="st" title="Control packets per second"><b id="rHz">--</b><span>Link Hz</span></div>
+  </div>
+</aside>
+
+<section class="glass meter drive-ui" aria-label="Throttle and steering">
+  <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><linearGradient id="gr" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#30d158"/><stop offset="1" stop-color="#a6f45c"/></linearGradient></defs>
+    <circle class="ring-bg" cx="100" cy="100" r="86" pathLength="100"/>
+    <circle class="ring-fg" id="arc" cx="100" cy="100" r="86" pathLength="100"/>
+    <circle class="ring-bg thin" cx="100" cy="100" r="70" pathLength="100"/>
+    <circle class="ring-thr" id="thrRing" cx="100" cy="100" r="70" pathLength="100"/>
+  </svg>
+  <div class="speed"><b id="spd">--</b><span id="spdU">throttle %</span></div>
+</section>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="sheet glass" id="drawer" aria-labelledby="setTitle" role="dialog" aria-modal="true" hidden>
+  <header>
+    <h2 id="setTitle">Settings</h2>
+    <div class="tabs" id="setTabs" role="tablist" aria-label="Settings sections"></div>
+    <button class="close" id="bClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+  </header>
+  <div class="sheet-body" id="setBody"></div>
+  <footer><button class="btn small" id="bReset">Reset to Defaults</button><span id="saveNote">Settings are kept in the car and in this car's profile.</span><button class="btn prominent" id="bSave">Done</button></footer>
+</aside>
+
+<script src="version.js"></script>
+<script src="core.js"></script>
+<script src="input.js"></script>
+<script src="ui.js"></script>
+<script src="front.js"></script>
+</body>
+</html>

@@ -40,24 +40,27 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: "8.0.x" }
-      - name: Publish
-        run: dotnet publish app/HorizonLongWave/HorizonLongWave.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
-      - name: Zip
-        shell: pwsh
-        run: Compress-Archive -Path publish/* -DestinationPath HorizonLongWave-windows-x64.zip
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Build the Windows app (installer + portable)
+        shell: bash
+        run: |
+          echo "window.HORIZON_VERSION = '$(cat VERSION)';" > app/www/version.js
+          cp -r app/www app/desktop/www
+          cd app/desktop && npm install --no-audit --no-fund && npm run dist
       - uses: actions/upload-artifact@v4
-        with: { name: app-windows, path: HorizonLongWave-windows-x64.zip }
+        with: { name: app-windows, path: "app/desktop/dist/*.exe" }
 
   app-screenshots:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: "8.0.x" }
-      - name: Render every screen headless
-        run: dotnet run --project app/HorizonLongWave/HorizonLongWave.csproj -c Release -- --shots shots
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Render every screen headless (fake camera stands in for the capture card)
+        run: |
+          cd app/tools && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+          node shots.js ../../shots
       - uses: actions/upload-artifact@v4
         with: { name: screenshots, path: shots/*.png }
       - name: Keep the latest screenshots on the screenshots branch
@@ -82,6 +85,7 @@ jobs:
         run: |
           TAG="v$(cat VERSION)"
           if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete-asset "$TAG" HorizonLongWave-windows-x64.zip -y 2>/dev/null || true   # the 1.0 C# build, replaced by the Electron app
             gh release upload "$TAG" dist/* --clobber
           else
             gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Horizon Long Wave $TAG" --notes-file RELEASE_NOTES.md

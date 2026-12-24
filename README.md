@@ -1,6 +1,6 @@
 # Horizon Long Wave
 
-A long-range 433 MHz RC link for cars, built on SX1278 (Ra-02) LoRa radios, with a Windows app for driving from a PC.
+A long-range 433 MHz RC link for cars, built on SX1278 (Ra-02) LoRa radios, with a Windows app for driving from a PC with the car's FPV video full screen.
 
 ```
 Windows app  ──USB MIDI──▶  Pico transmitter  ──LoRa 433 MHz──▶  RP2040-Tiny receiver ──▶ servos / ESC
@@ -9,7 +9,7 @@ Windows app  ──USB MIDI──▶  Pico transmitter  ──LoRa 433 MHz──
 
 ## What's in 1.0
 
-- **App (Windows):** startup animation, a garage to pick your car (drone coming later), first-time car setup and pairing, settings for radio / steering / throttle / car details, a driving screen, Xbox controller and keyboard with full remapping, and rumble.
+- **App (Windows):** the Horizon RC dashboard: FPV video from a USB capture card (EasyCap or AV-to-HDMI, found by itself), glass overlays with link quality, signal, data age and packet rate, video and data recording. Before driving: startup animation, a garage (vehicle type, then your cars), first-time car setup and pairing, and a car setup page that zooms to the part you're adjusting. Xbox controller and keyboard with separate remapping, and rumble.
 - **Transmitter firmware (Raspberry Pi Pico):** shows up as a USB MIDI device called *Horizon Long Wave TX*, so the same firmware can later talk to an iPad app.
 - **Receiver firmware (Waveshare RP2040-Tiny):** steering, throttle and one spare channel at 50 Hz, failsafe, arming, IMU steering assist, and road-feel cues for the controller rumble. Settings are kept in the car's flash.
 
@@ -21,7 +21,8 @@ Grab the latest files from **Releases**:
 
 | File | Goes on |
 |---|---|
-| `HorizonLongWave-windows-x64.zip` | Your PC. Unzip and run `HorizonLongWave.exe`. |
+| `HorizonLongWave-1.0.0-Windows-setup.exe` | Your PC. Installs and adds a Start menu entry. |
+| `HorizonLongWave-1.0.0-Windows-portable.exe` | Your PC, without installing: just run it. |
 | `HorizonLongWave-transmitter-pico.uf2` | The transmitter Pico. Hold BOOTSEL while plugging in, then drop the file on the RPI-RP2 drive. |
 | `HorizonLongWave-receiver-rp2040-tiny.uf2` | The car's RP2040-Tiny, same way (BOOT button on the adapter). |
 
@@ -41,12 +42,12 @@ CH1 and CH2 share a PWM slice, so both run at 50 Hz.
 
 ## Using it
 
-1. Flash both boards, plug the transmitter into the PC, open the app.
-2. Press **+** in the garage, enter the car's size, then **Pair** within 15 seconds of switching the car on. Pairing is optional: an unpaired car answers any Horizon transmitter.
+1. Flash both boards, plug the transmitter and the capture card into the PC, open the app.
+2. Pick **Car** with the arrows and press **Select**. Press **+**, enter the car's size, then **Pair** within 15 seconds of switching the car on. Pairing is optional: an unpaired car answers any Horizon transmitter.
 3. **Select** the car, check the settings, press **Ready**.
-4. **Arm** (Menu on the controller, Space on the keyboard) to enable throttle. After any signal dropout the car disarms itself and you have to arm again.
+4. **Arm** (hold Menu on the controller or Space on the keyboard for 1 s) to enable throttle. After any signal dropout the car disarms itself and you have to arm again.
 
-Default controls: left stick steers, RT throttle, LT brake/reverse, D-pad up/down changes the assist. Keyboard: W A S D, Space to arm, Q/E for the assist. Everything can be remapped under Controls.
+Default controls: left stick steers, RT throttle, LT brake/reverse, D-pad up/down changes the assist. Keyboard: W A S D, Space to arm, Q/E for the assist. B or X disarms at once. R records video, F full screen, S settings. Everything can be remapped under Settings → Controller.
 
 ## Radio
 
@@ -61,8 +62,8 @@ The car compares its measured yaw rate with the rate the steering input should g
 ## Building
 
 - Firmware: Pico SDK 2.1.1. `cmake -S firmware/transmitter -B build/tx && cmake --build build/tx` (same for `receiver`).
-- App: .NET 8. `dotnet run --project app/HorizonLongWave`.
-- CI builds everything on every push; each push to `main` publishes the version in `VERSION` as a release. `--shots <dir>` renders every screen to PNG without a display.
+- App: the Horizon RC web dashboard (`app/www`) in Electron (`app/desktop`). Copy `app/www` to `app/desktop/www`, then `npm install && npm start` in `app/desktop`. It talks to the transmitter with Web MIDI SysEx, so the same pages can later run on the iPad with a small USB MIDI bridge.
+- CI builds everything on every push; each push to `main` publishes the version in `VERSION` as a release. `node app/tools/shots.js <dir>` renders every screen to PNG headless.
 - The car pictures are pre-rendered turntable frames from `tools/car-render` (three.js).
 
 Status: written and compiled, not yet tested on hardware.

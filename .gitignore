@@ -7,3 +7,6 @@ node_modules/
 tools/car-render/frames/
 tools/car-render/car.stl
 tools/car-render/car.glb
+app/desktop/dist/
+app/desktop/www/
+app/tools/package*.json
