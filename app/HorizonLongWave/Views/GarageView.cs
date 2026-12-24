@@ -17,7 +17,7 @@ public sealed class GarageView : Grid, IDisposable
     readonly Session _s;
     int _index;
     readonly Panel _stage = new();
-    readonly Turntable _car = new() { Width = 832, Height = 384 };
+    readonly Turntable _car = new() { Width = 998, Height = 461 };
     readonly TextBlock _name = Ui.T("", 28, FontWeight.Bold), _sub = Ui.T("", 13, FontWeight.Normal, Ui.Mute);
     readonly Border _badge = new() { CornerRadius = new CornerRadius(6), Background = Ui.B("#2A2A2E"), Padding = new Thickness(8, 2), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
     readonly StackPanel _dots = new() { Orientation = Orientation.Horizontal, Spacing = 7, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 40) };
@@ -42,11 +42,11 @@ public sealed class GarageView : Grid, IDisposable
                 StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
                 GradientStops = { new GradientStop(Color.Parse("#12FFFFFF"), 0), new GradientStop(Color.Parse("#00FFFFFF"), 1) },
             },
-            Margin = new Thickness(80, 0, 80, 90),
+            Margin = new Thickness(80, 0, 80, 110),
         });
         Children.Add(new Ellipse
         {
-            Width = 640, Height = 90, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 105),
+            Width = 760, Height = 90, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 125),
             Fill = new RadialGradientBrush { GradientStops = { new GradientStop(Color.Parse("#14FFFFFF"), 0), new GradientStop(Color.Parse("#00FFFFFF"), 1) } },
         });
 
@@ -101,8 +101,8 @@ public sealed class GarageView : Grid, IDisposable
         if (_index < Cars.Count)
         {
             var c = Cars[_index];
-            // tyres (row ~272 of 384) land on the centre of the floor glow, 150 px above the bottom
-            _car.Margin = new Thickness(0, 0, 0, 38); _car.HorizontalAlignment = HorizontalAlignment.Center; _car.VerticalAlignment = VerticalAlignment.Bottom;
+            // tyres (row ~326 of 461) land on the centre of the floor glow, 170 px above the bottom
+            _car.Margin = new Thickness(0, 0, 0, 35); _car.HorizontalAlignment = HorizontalAlignment.Center; _car.VerticalAlignment = VerticalAlignment.Bottom;
             _stage.Children.Add(_car);
             _car.Spin();
             _name.Text = c.Name; _name.Foreground = Ui.B(Ui.Ink);
