@@ -5,3 +5,5 @@ obj/
 .vs/
 node_modules/
 tools/car-render/frames/
+tools/car-render/car.stl
+tools/car-render/car.glb
