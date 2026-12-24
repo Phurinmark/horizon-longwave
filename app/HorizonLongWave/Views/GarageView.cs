@@ -101,7 +101,8 @@ public sealed class GarageView : Grid, IDisposable
         if (_index < Cars.Count)
         {
             var c = Cars[_index];
-            _car.Margin = new Thickness(0, 0, 0, 60); _car.HorizontalAlignment = HorizontalAlignment.Center; _car.VerticalAlignment = VerticalAlignment.Center;
+            // tyres (row ~272 of 384) land on the centre of the floor glow, 150 px above the bottom
+            _car.Margin = new Thickness(0, 0, 0, 38); _car.HorizontalAlignment = HorizontalAlignment.Center; _car.VerticalAlignment = VerticalAlignment.Bottom;
             _stage.Children.Add(_car);
             _car.Spin();
             _name.Text = c.Name; _name.Foreground = Ui.B(Ui.Ink);
