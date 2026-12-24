@@ -62,7 +62,7 @@ The car compares its measured yaw rate with the rate the steering input should g
 
 - Firmware: Pico SDK 2.1.1. `cmake -S firmware/transmitter -B build/tx && cmake --build build/tx` (same for `receiver`).
 - App: .NET 8. `dotnet run --project app/HorizonLongWave`.
-- CI builds everything on every push; tags `v*` publish a release. `--shots <dir>` renders every screen to PNG without a display.
+- CI builds everything on every push; each push to `main` publishes the version in `VERSION` as a release. `--shots <dir>` renders every screen to PNG without a display.
 - The car pictures are pre-rendered turntable frames from `tools/car-render` (three.js).
 
 Status: written and compiled, not yet tested on hardware.

@@ -69,7 +69,8 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # every push to main publishes the version in VERSION as a GitHub release (tag v<VERSION>)
+    if: github.ref == 'refs/heads/main'
     needs: [firmware, app-windows]
     runs-on: ubuntu-24.04
     steps:
@@ -79,5 +80,9 @@ jobs:
       - name: Publish release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --title "Horizon Long Wave $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md || \
-          gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          TAG="v$(cat VERSION)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Horizon Long Wave $TAG" --notes-file RELEASE_NOTES.md
+          fi
