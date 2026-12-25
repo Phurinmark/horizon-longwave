@@ -1,4 +1,4 @@
-Version 1.1: the Windows app rebuilt on the Horizon RC dashboard, with FPV. Firmware unchanged from 1.0.
+Version 1.1.1: adds transmitter firmware for RP2350 boards (Pico 2 and Pico-style). Same pins and same features as the RP2040 version; everything else is unchanged from 1.1.0.
 
 - The Horizon RC dashboard: full-screen FPV from an EasyCap or AV-to-HDMI capture card (found by itself), link readouts with data age, video and data recording.
 - Garage: vehicle type, then your cars, with arrows. Car setup and pairing; the setup page zooms to the front wheel for steering and the rear wheel for throttle.

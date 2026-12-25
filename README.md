@@ -21,9 +21,10 @@ Grab the latest files from **Releases**:
 
 | File | Goes on |
 |---|---|
-| `HorizonLongWave-1.1.0-Windows-setup.exe` | Your PC. Installs and adds a Start menu entry. |
-| `HorizonLongWave-1.1.0-Windows-portable.exe` | Your PC, without installing: just run it. |
+| `HorizonLongWave-1.1.1-Windows-setup.exe` | Your PC. Installs and adds a Start menu entry. |
+| `HorizonLongWave-1.1.1-Windows-portable.exe` | Your PC, without installing: just run it. |
 | `HorizonLongWave-transmitter-pico.uf2` | The transmitter Pico. Hold BOOTSEL while plugging in, then drop the file on the RPI-RP2 drive. |
+| `HorizonLongWave-transmitter-rp2350.uf2` | The transmitter, if it's a Pico 2 or another Pico-style RP2350 board. Same pins; the drive is called RP2350. |
 | `HorizonLongWave-receiver-rp2040-tiny.uf2` | The car's RP2040-Tiny, same way (BOOT button on the adapter). |
 
 ## Wiring
@@ -61,7 +62,7 @@ The car compares its measured yaw rate with the rate the steering input should g
 
 ## Building
 
-- Firmware: Pico SDK 2.1.1. `cmake -S firmware/transmitter -B build/tx && cmake --build build/tx` (same for `receiver`).
+- Firmware: Pico SDK 2.1.1. `cmake -S firmware/transmitter -B build/tx && cmake --build build/tx` (same for `receiver`). Add `-DPICO_BOARD=pico2` for an RP2350 transmitter.
 - App: the Horizon RC web dashboard (`app/www`) in Electron (`app/desktop`). Copy `app/www` to `app/desktop/www`, then `npm install && npm start` in `app/desktop`. It talks to the transmitter with Web MIDI SysEx, so the same pages can later run on the iPad with a small USB MIDI bridge.
 - CI builds everything on every push; each push to `main` publishes the version in `VERSION` as a release. `node app/tools/shots.js <dir>` renders every screen to PNG headless.
 - The car pictures are pre-rendered turntable frames from `tools/car-render` (three.js).

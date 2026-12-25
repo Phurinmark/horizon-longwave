@@ -30,8 +30,11 @@ jobs:
             cmake -S firmware/$b -B build/$b -DCMAKE_BUILD_TYPE=Release
             cmake --build build/$b -j4
           done
+          cmake -S firmware/transmitter -B build/transmitter-rp2350 -DPICO_BOARD=pico2 -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/transmitter-rp2350 -j4
           mkdir -p out
           cp build/transmitter/hlw_transmitter.uf2 out/HorizonLongWave-transmitter-pico.uf2
+          cp build/transmitter-rp2350/hlw_transmitter.uf2 out/HorizonLongWave-transmitter-rp2350.uf2
           cp build/receiver/hlw_receiver.uf2 out/HorizonLongWave-receiver-rp2040-tiny.uf2
       - uses: actions/upload-artifact@v4
         with: { name: firmware, path: out/*.uf2 }
