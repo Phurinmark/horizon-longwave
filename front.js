@@ -16,9 +16,17 @@ const Front = (() => {
     })();
     T.to = (f, done) => { T.goal = f; T.done = done || null; };
     T.go = () => { T.goal = null; T.spin = true; };
+    T.at = f => { T.f = f; T.goal = null; img.src = FR[Math.round(f) % N].src; };
     return T;
   }
   const show = id => { document.body.dataset.screen = id; App.driving = id === 'drive'; if (!App.driving && Link.armed) App.send({ t: 'disarm' }); };
+
+  // page change: the browser morphs elements that share a view-transition-name (front.css), so the car and the main button travel between pages
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  function go(change) {
+    if (!document.startViewTransition || still.matches) return change();
+    const t = document.startViewTransition(change); t.ready.catch(() => {}); t.finished.catch(() => {});
+  }
 
   // ---------- splash: black, logo, credits, garage. Click to skip ----------
   const timers = [];
@@ -99,10 +107,7 @@ const Front = (() => {
     if (G.level === 'type') { slide(1, () => { G.level = 'car'; G.car = Math.min(G.car, Cars.list.length); }); return; }
     const car = Cars.list[G.car]; if (!car) return;
     G.busy = true; App.store.set('lastCar', G.car);
-    gTT.to(0, () => {                                                  // turn to face front, then grow a lot and slide left into the setup page
-      $id('gItem').classList.add('grow');
-      setTimeout(() => { setupPage(car, true); G.busy = false; $id('gItem').classList.remove('grow'); }, 620);
-    });
+    gTT.to(0, () => { setupPage(car); G.busy = false; });              // turn to face front, then grow into the setup page
   }
   addEventListener('keydown', e => {
     const sc = document.body.dataset.screen;
@@ -125,7 +130,8 @@ const Front = (() => {
     } else { if (edge(1)) { if (sec) menu(); else $id('sBack').click(); } }
     padPrev = b;
   }, 50);
-  function garage() { show('garage'); G.car = Math.min(G.car, Cars.list.length); fill(); }
+  function garage() { go(() => { if (document.body.dataset.screen === 'setup') gTT.at(sTT.f);
+    show('garage'); G.car = Math.min(G.car, Cars.list.length); fill(); }); }
   App.on(m => { if ((m.t === 'carlink' || m.t === 'cfg') && document.body.dataset.screen === 'garage') fill(); });
 
   // ---------- new car: its size, then pairing ----------
@@ -173,17 +179,17 @@ const Front = (() => {
 
   // ---------- car setup: the car on the left, a settings card on the right, Ready in the corner ----------
   const sTT = turntable($id('sCar'));
-  const box = $id('sCarBox'), card = $id('sCard');
+  const card = $id('sCard');
   UI.wire(card);
   let sec = null, car = null;
   // where the parts are in the 832 × 384 spin frames: frame 0 = front three-quarter, 90 = rear three-quarter
-  const ZOOM = { steering: { f: 0, x: 0.585, y: 0.59, s: 2.7 }, throttle: { f: 90, x: 0.61, y: 0.585, s: 2.7 } };
+  const ZOOM = { steering: { f: 0, x: 0.585, y: 0.59, s: 3.1 }, throttle: { f: 90, x: 0.61, y: 0.585, s: 3.1 } };
   function zoom(z) {
     const img = $id('sCar');
     if (!z) { img.style.transform = ''; sTT.go(); return; }
     sTT.to(z.f, () => {
       const w = img.offsetWidth, h = img.offsetHeight;
-      const s = z.s / 1.4;                                        // the image already shows at 1.4× (front.css)
+      const s = z.s / parseFloat(getComputedStyle(img).scale);     // the image already shows enlarged (front.css)
       img.style.transform = `translate(${(0.5 - z.x) * w * z.s}px, ${(0.5 - z.y) * h * z.s}px) scale(${s})`;
     });
   }
@@ -194,12 +200,12 @@ const Front = (() => {
     ['controls', 'Controls', '<path d="M6 9h12a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8zM8 11v4M6 13h4"/>', () => `${(App.tel.src || 'Keyboard')} · rumble ${Input.P.rumble ? 'on' : 'off'}`],
     ['details', 'Car Details', '<path d="M4 15l2-5h12l2 5v3H4zM7 18v2M17 18v2"/>', c => `Wheelbase ${c.wb} mm · ${['rear', 'all-wheel', 'front'][c.drive]} drive`]];
   function menu() {
-    sec = null; zoom(null);
+    card.classList.toggle('back', !!sec); sec = null; zoom(null);
     card.innerHTML = '<p class="s-head">Car Settings</p>' + ROWS.map(([id, t, ic, sub]) =>
       `<button class="s-row" data-sec="${id}"><span class="s-ic">${SVG(ic)}</span><span class="s-txt"><b>${t}</b><span>${sub(car)}</span></span>${SVG('<path d="M9 6l6 6-6 6"/>')}</button>`).join('');
   }
   function open(id) {
-    sec = id;
+    card.classList.remove('back'); sec = id;
     const BODY = {
       radio: () => UI.radioBox(),
       steering: () => UI.tiles('steer'),
@@ -221,12 +227,11 @@ const Front = (() => {
     if (e.target.closest('[data-mapping]')) return UI.setOpen(true, 'Controller');
     if (e.target.closest('[data-pair]')) { App.send({ t: 'bind' }); App.flash('Pairing: switch the car on now'); }
   });
-  function setupPage(c, fromGarage) {
-    car = c; Cars.use(c); show('setup');
+  function setupPage(c) { go(() => {
+    car = c; Cars.use(c); show('setup'); sTT.at(gTT.f);
     $id('sName').textContent = c.name;
-    box.classList.remove('enter'); if (fromGarage) { void box.offsetWidth; box.classList.add('enter'); }
     menu(); status();
-  }
+  }); }
   function status() {
     const t = App.tel, el = $id('sStatus');
     el.textContent = !Link.ok ? 'Transmitter not connected: plug it in by USB' : t.lnk ? `Connected · ${t.rssi} dBm · ${t.lq}%` : car && !car.paired ? 'Transmitter ready · car not paired yet' : 'Transmitter ready · car not found';
@@ -234,7 +239,7 @@ const Front = (() => {
   }
   setInterval(() => { if (document.body.dataset.screen === 'setup') { status(); if (!sec) { /* keep summaries fresh */ } else if (sec === 'radio') UI.paintIn(card); } }, 500);
   $id('sBack').onclick = () => { G.level = 'car'; G.car = Math.max(0, Cars.list.indexOf(car)); garage(); };
-  $id('sReady').onclick = () => { UI.setOpen(false); show('drive'); if (Link.ok) App.flash('Hold ' + Input.keyName(Input.P.key.arm) + ' or ' + (Input.P.pad.arm >= 0 ? Input.PIN[Input.P.pad.arm] : 'your arm button') + ' for 1 s to arm'); };
+  $id('sReady').onclick = () => { UI.setOpen(false); go(() => show('drive')); if (Link.ok) App.flash('Hold ' + Input.keyName(Input.P.key.arm) + ' or ' + (Input.P.pad.arm >= 0 ? Input.PIN[Input.P.pad.arm] : 'your arm button') + ' for 1 s to arm'); };
 
   return { splash, garage, setupPage, menu, open, G, fill, addCar };
 })();
