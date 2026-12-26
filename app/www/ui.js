@@ -311,7 +311,7 @@ const UI = (() => {
   };
   $id('bCam').onclick = () => { showTab(TABS.findIndex(t => t.name === 'Display')); setOpen(true); startCam(); };
   navigator.mediaDevices && navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', () => { if (!stream) startCam(); });
-  startCam();
+  if (navigator.standalone === undefined) startCam();   // iPhone/iPad: no camera prompt at launch, only from Choose Capture Card
   const fillSw = $id('fillSw');
   const applyFill = on => { document.body.classList.toggle('fit', !on); fillSw.checked = on; fillSw.closest('.set').classList.toggle('on-tile', on); };
   applyFill(App.store.get('fill', true));

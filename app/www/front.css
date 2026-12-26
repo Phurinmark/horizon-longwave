@@ -27,9 +27,9 @@ button:disabled { cursor:default; }
 .round { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--fill); transition:transform .25s var(--spring); }
 .round:active { transform:scale(.9); } .round svg { width:16px; height:16px; stroke-width:2.4; }
 .g-stage { position:absolute; inset:0; transition:transform .42s var(--spring), opacity .42s; }
-.g-item { position:absolute; left:50%; bottom:35px; width:998px; height:461px; transform:translateX(-50%); transition:transform .62s var(--spring), opacity .8s; }
+.g-item { position:absolute; left:50%; margin-left:-499px; bottom:35px; width:998px; height:461px; transition:transform .62s var(--spring), opacity .8s; }
 .g-car { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transition:opacity .5s; }
-.g-item.grow { transform:translateX(calc(-50% - 22vw)) translateY(-6vh) scale(1.85); }
+.g-item.grow { transform:translateX(-22vw) translateY(-6vh) scale(1.85); }
 .g-item.reveal .g-car { animation:reveal 1.1s ease-out; }
 @keyframes reveal { from { opacity:.08; filter:brightness(2.2); } }
 .g-drone { position:absolute; left:50%; top:52%; width:480px; transform:translate(-50%, -50%); color:#5a5a62; display:none; }
@@ -111,3 +111,33 @@ body.fit #vid { object-fit:contain; }
 body.full .drive-ui:not(.banner):not(.meter) { opacity:0; transition:opacity .3s; }
 body.full .drive-ui:hover { opacity:1; }
 .btn.danger { color:var(--red); }
+
+/* ---------- iPhone and iPad: touch, notch and home bar ---------- */
+html { touch-action:manipulation; overscroll-behavior:none; }
+.g-top, .s-top { top:max(22px, calc(env(safe-area-inset-top) + 8px)); left:max(28px, calc(env(safe-area-inset-left) + 8px)); }
+.s-card { top:max(24px, calc(env(safe-area-inset-top) + 8px)); right:max(28px, env(safe-area-inset-right)); }
+.arrow.left { left:max(20px, env(safe-area-inset-left)); } .arrow.right { right:max(20px, env(safe-area-inset-right)); }
+.g-info { left:max(32px, env(safe-area-inset-left)); bottom:max(28px, env(safe-area-inset-bottom)); }
+.g-select, .s-ready { right:max(28px, env(safe-area-inset-right)); bottom:max(24px, env(safe-area-inset-bottom)); }
+
+/* iPhone on its side */
+@media (max-height:500px) {
+  .g-item { scale:.66; transform-origin:50% 100%; bottom:20px; }
+  .floor { width:500px; height:60px; bottom:79px; }
+  .g-plus-text { scale:1.3; margin-top:24px; }
+  .meter { transform:none; margin-left:-88px; scale:.62; transform-origin:50% 100%; }
+  .novideo svg, .novideo p { display:none; }
+  .novideo { translate:0 -14px; }
+}
+/* iPhone upright: car on top, settings below */
+@media (max-width:700px) {
+  .g-item { scale:.4; transform-origin:50% 100%; bottom:200px; }
+  .floor { width:92vw; height:50px; bottom:229px; }
+  .g-plus-text { scale:2; margin-top:60px; } .g-item.empty .g-plus { width:140px; height:140px; }
+  .g-item.grow { transform:translateY(-20vh) scale(1.3); }
+  .arrow { top:auto; bottom:120px; }
+  .setup .beam { left:50%; }
+  .s-car { right:0; bottom:56%; }
+  .s-card { top:46%; left:16px; right:16px; width:auto; }
+  .add .page { grid-template-columns:1fr; }
+}
