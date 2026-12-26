@@ -1,1 +1,1 @@
-window.HORIZON_VERSION = '1.1.2';
+window.HORIZON_VERSION = '1.2.0';

@@ -287,7 +287,16 @@ const UI = (() => {
     devs.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'Camera ' + (i + 1); sel.appendChild(o); });
     return devs;
   }
+  if (NATIVE) {                                                      // iPad app: Swift draws the video behind the page, which turns see-through (front.css)
+    document.body.classList.add('native');
+    NATIVE.cams = list => { const sel = $id('camSel'), saved = App.store.get('cam', ''); sel.innerHTML = '<option value="">Automatic</option><option value="none">None</option>';
+      list.forEach(c => { const o = document.createElement('option'); o.value = c.id; o.textContent = c.label; sel.appendChild(o); }); sel.value = saved; };
+    NATIVE.camState = (on, text) => { document.body.classList.toggle('hasvid', on); $id('novideo').hidden = on; if (on) App.log('Video: ' + text); else setNote(text); };
+    NATIVE.recState = (on, kept) => { const b = $id('bRec'); b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Stop recording' : 'Record');
+      App.flash(on ? 'Recording video' : kept ? 'Video saved in the Files app, under Horizon Long Wave' : 'The video could not be saved'); };
+  }
   async function startCam(manual) {
+    if (NATIVE) { NATIVE.post({ cam: App.store.get('cam', '') }); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setNote('No video support here'); return; }
     let devs;
     try { devs = await listCams(true); } catch (e) { setNote('No capture card found: plug it in, then choose it in Settings → Display'); return; }
@@ -305,18 +314,20 @@ const UI = (() => {
   }
   $id('camSel').onchange = e => {
     App.store.set('cam', e.target.value);
+    if (NATIVE) { startCam(); return; }
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     if (!e.target.value) { $id('vid').srcObject = null; $id('novideo').hidden = false; document.body.classList.remove('hasvid'); setNote('No video'); return; }
     startCam(true);
   };
   $id('bCam').onclick = () => { showTab(TABS.findIndex(t => t.name === 'Display')); setOpen(true); startCam(); };
   navigator.mediaDevices && navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', () => { if (!stream) startCam(); });
-  if (navigator.standalone === undefined) startCam();   // iPhone/iPad: no camera prompt at launch, only from Choose Capture Card
+  if (NATIVE || navigator.standalone === undefined) startCam();   // iPhone/iPad in Safari: no camera prompt at launch, only from Choose Capture Card
   const fillSw = $id('fillSw');
-  const applyFill = on => { document.body.classList.toggle('fit', !on); fillSw.checked = on; fillSw.closest('.set').classList.toggle('on-tile', on); };
+  const applyFill = on => { if (NATIVE) NATIVE.post({ fill: on }); document.body.classList.toggle('fit', !on); fillSw.checked = on; fillSw.closest('.set').classList.toggle('on-tile', on); };
   applyFill(App.store.get('fill', true));
   fillSw.onchange = () => { App.store.set('fill', fillSw.checked); applyFill(fillSw.checked); };
   $id('bRec').onclick = () => {
+    if (NATIVE) { NATIVE.post({ rec: 1 }); return; }
     const b = $id('bRec');
     if (rec) { rec.stop(); return; }
     if (!stream || typeof MediaRecorder === 'undefined') { App.flash('No video to record'); return; }
@@ -449,7 +460,7 @@ const UI = (() => {
       set('rcTime', Math.floor(sec / 60) + ' min ' + String(Math.floor(sec % 60)).padStart(2, '0') + ' s');
       set('rcLq', recLq === null ? '--' : recLq + '%'); set('rcAge', recAge ? recAge + ' ms' : '--'); drawGraph();
     } else if (name === 'About') {
-      set('abApp', 'Windows app ' + (window.HORIZON_VERSION || 'dev')); set('abFw', Link.ok ? (Link.fw ? '1.' + (Link.fw - 1) : 'Connected') : 'Not connected');
+      set('abApp', 'Version ' + (window.HORIZON_VERSION || 'dev')); set('abFw', Link.ok ? (Link.fw ? '1.' + (Link.fw - 1) : 'Connected') : 'Not connected');
     }
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)');

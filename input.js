@@ -105,8 +105,10 @@ const Input = (() => {
   // ---------- Xbox rumble: rough ground, bumps, hard hits, a weak link, notifications ----------
   let lastFlash = '', lastLq = 100, lastWarnT = 0;
   const rumble = (ms, strong, weak) => {
-    const p = pad(); if (!P.rumble || !p || !p.vibrationActuator) return;
+    const p = pad(); if (!P.rumble || !p) return;
     const g = P.rStr;
+    if (NATIVE) { NATIVE.post({ rumble: [ms, clamp(strong * g, 0, 1), clamp(weak * g, 0, 1)] }); return; }
+    if (!p.vibrationActuator) return;
     try { p.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: clamp(strong * g, 0, 1), weakMagnitude: clamp(weak * g, 0, 1) }); } catch (e) {}
   };
   setInterval(() => {

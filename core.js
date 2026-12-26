@@ -5,7 +5,8 @@ const App = {
   tel: {}, cfg: {}, lastTel: 0, transport: null, fns: [], driving: false,
   flashText: '', flashUntil: 0, logs: [],
   log(m) { const d = new Date(); this.logs.push(d.toTimeString().slice(0, 8) + '  ' + m); if (this.logs.length > 200) this.logs.shift(); this.emit({ t: 'log', m }); },
-  saveFile(name, data, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: mime })); a.download = name; a.click(); },
+  saveFile(name, data, mime) { if (NATIVE) { NATIVE.post({ save: name, text: data }); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: mime })); a.download = name; a.click(); },
   on(fn) { this.fns.push(fn); },
   emit(m) { for (const fn of this.fns) { try { fn(m); } catch (e) { console.error(e); } } },
   send(obj) { Link.command(obj); },
@@ -18,7 +19,7 @@ const App = {
   }
 };
 const $id = id => document.getElementById(id);
-const NATIVE = null;
+const NATIVE = window.HLW_NATIVE || null;                        // set inside the iPad/iPhone app (app/ios/native.js)
 
 // Settings that live in the car (ids shared with firmware/common/protocol.h). App units -> car units.
 const CARSET = {
