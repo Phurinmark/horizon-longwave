@@ -1,4 +1,4 @@
-Version 1.1.2: page transitions, and the car now keeps growing into the setup page and zooms in closer. Layouts for iPad and iPhone (UI preview: https://phurinmark.github.io/horizon-longwave/). Firmware unchanged from 1.1.1.
+Version 1.2.0: the first iPad and iPhone app, with the same screens as the PC app, USB link to the transmitter, FPV from a USB capture card (USB-C iPads only), recording and Xbox rumble. Install it with Sideloadly (see the README). Not yet tried with the real transmitter, car or capture card. Firmware unchanged from 1.1.1.
 
 - The Horizon RC dashboard: full-screen FPV from an EasyCap or AV-to-HDMI capture card (found by itself), link readouts with data age, video and data recording.
 - Garage: vehicle type, then your cars, with arrows. Car setup and pairing; the setup page zooms to the front wheel for steering and the rear wheel for throttle.

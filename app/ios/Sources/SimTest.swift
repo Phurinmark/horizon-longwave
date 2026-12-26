@@ -14,11 +14,21 @@ enum SimTest {
                 vc.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
             }
         }
+    }
+
+    static func pageReady(_ vc: MainController) {
+        let env = ProcessInfo.processInfo.environment
         guard let script = env["HLW_EVAL"] else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { vc.eval(script) { _ in } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            vc.eval(script) { _ in }
+            if env["HLW_FAKE_CAM"] != nil {                         // a plain colour in place of the video, to see that the page lets it through
+                vc.view.backgroundColor = .systemTeal
+                vc.js("setTimeout(() => HLW_NATIVE.camState(true, 'Test card'), 2500)")
+            }
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 9) {
             vc.eval("""
-            JSON.stringify({ usb: Link.ok, car: Link.linkUp, rssi: (Link.raw || {}).rssi, queue: Link.queue.length, screen: document.body.dataset.screen,
+            JSON.stringify({ usb: Link.ok, car: Link.linkUp, rssi: (Link.raw || {}).rssi, queue: Link.queue.length, cars: Cars.list.length, screen: document.body.dataset.screen,
               gamepads: typeof navigator.getGamepads, rumble: !!(window.Gamepad && 'vibrationActuator' in Gamepad.prototype),
               transitions: !!document.startViewTransition, note: document.querySelector('#novideo p').textContent, w: innerWidth, h: innerHeight })
             """) { try? $0.write(to: documents("diag.json"), atomically: true, encoding: .utf8) }

@@ -21,6 +21,7 @@ final class MainController: UIViewController, WKScriptMessageHandler, WKNavigati
     private var web: WKWebView!
     private let midi = Midi()
     private let camera = Camera()
+    private let rumble = Rumble()
     private var pageReady = false
 
     override func viewDidLoad() {
@@ -75,9 +76,15 @@ final class MainController: UIViewController, WKScriptMessageHandler, WKNavigati
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
         guard let d = m.body as? [String: Any] else { return }
         if let b = d["midi"] as? [NSNumber] { midi.send(b.map(\.uint8Value)) }
-        else if d["ready"] != nil { pageReady = true; js("HLW_NATIVE.port(\(midi.connected))") }
+        else if d["ready"] != nil {
+            pageReady = true; js("HLW_NATIVE.port(\(midi.connected))")
+            #if DEBUG
+            SimTest.pageReady(self)
+            #endif
+        }
         else if let id = d["cam"] as? String { camera.choose(id) }
         else if let fill = d["fill"] as? Bool { camera.layer.videoGravity = fill ? .resizeAspectFill : .resizeAspect }
+        else if let r = d["rumble"] as? [NSNumber], r.count == 3 { rumble.play(ms: r[0].doubleValue, strong: r[1].doubleValue, weak: r[2].doubleValue) }
         else if d["rec"] != nil { camera.toggleRecording() }
         else if let name = d["save"] as? String, let text = d["text"] as? String {
             let ok = (try? text.write(to: documents(name), atomically: true, encoding: .utf8)) != nil

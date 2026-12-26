@@ -21,8 +21,9 @@ Grab the latest files from **Releases**:
 
 | File | Goes on |
 |---|---|
-| `HorizonLongWave-1.1.2-Windows-setup.exe` | Your PC. Installs and adds a Start menu entry. |
-| `HorizonLongWave-1.1.2-Windows-portable.exe` | Your PC, without installing: just run it. |
+| `HorizonLongWave-1.2.0-Windows-setup.exe` | Your PC. Installs and adds a Start menu entry. |
+| `HorizonLongWave-1.2.0-Windows-portable.exe` | Your PC, without installing: just run it. |
+| `HorizonLongWave-1.2.0-iPad-iPhone.ipa` | Your iPad or iPhone (iOS 17 or later), installed from a PC with Sideloadly. See below. |
 | `HorizonLongWave-transmitter-pico.uf2` | The transmitter Pico. Hold BOOTSEL while plugging in, then drop the file on the RPI-RP2 drive. |
 | `HorizonLongWave-transmitter-rp2350.uf2` | The transmitter, if it's a Pico 2 or another Pico-style RP2350 board. Same pins; the drive is called RP2350. |
 | `HorizonLongWave-receiver-rp2040-tiny.uf2` | The car's RP2040-Tiny, same way (BOOT button on the adapter). |
@@ -60,10 +61,21 @@ Check your local rules for 433 MHz power; many countries allow only about 10 mW 
 
 The car compares its measured yaw rate with the rate the steering input should give (from wheelbase, steering angle and an estimated speed) and counter-steers when the car rotates too much. There's no GPS in 1.0, so speed is estimated from throttle and the *Top speed* you enter. The assist fades out below about 1 m/s. If it makes slides worse, flip **Gyro direction** under Car details.
 
+## iPad and iPhone
+
+1. Install iTunes from apple.com and [Sideloadly](https://sideloadly.io) on the PC, connect the iPad or iPhone by USB and tap Trust.
+2. Drag the `.ipa` into Sideloadly, enter your Apple ID and press Start.
+3. On the device, allow it: Settings → General → VPN & Device Management → your Apple ID → Trust. Then turn on Settings → Privacy & Security → Developer Mode and restart.
+
+With a free Apple ID the app stops opening after 7 days; install it again the same way and your cars stay.
+
+Plug the transmitter into the USB-C port. For FPV on a USB-C iPad, use a hub with the transmitter and a standard (UVC) capture card. iPhones don't take video from capture cards. Drive with an Xbox controller over Bluetooth or a hardware keyboard. Videos and CSV files go to the Files app, under Horizon Long Wave.
+
 ## Building
 
 - Firmware: Pico SDK 2.1.1. `cmake -S firmware/transmitter -B build/tx && cmake --build build/tx` (same for `receiver`). Add `-DPICO_BOARD=pico2` for an RP2350 transmitter.
 - App: the Horizon RC web dashboard (`app/www`) in Electron (`app/desktop`). Copy `app/www` to `app/desktop/www`, then `npm install && npm start` in `app/desktop`. It talks to the transmitter with Web MIDI SysEx, so the same pages can later run on the iPad with a small USB MIDI bridge.
+- iPad and iPhone app: `app/ios` (Swift, XcodeGen) wraps the same pages with native USB MIDI, capture card, rumble and file saving. `simtest.sh` runs it on simulators with a pretend transmitter.
 - CI builds everything on every push; each push to `main` publishes the version in `VERSION` as a release. `node app/tools/shots.js <dir>` renders every screen to PNG headless.
 - The car pictures are pre-rendered turntable frames from `tools/car-render` (three.js).
 
