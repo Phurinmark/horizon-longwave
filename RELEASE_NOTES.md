@@ -1,4 +1,4 @@
-Version 1.1.1: adds transmitter firmware for RP2350 boards (Pico 2 and Pico-style). Same pins and same features as the RP2040 version; everything else is unchanged from 1.1.0.
+Version 1.1.2: page transitions, and the car now keeps growing into the setup page and zooms in closer. Layouts for iPad and iPhone (UI preview: https://phurinmark.github.io/horizon-longwave/). Firmware unchanged from 1.1.1.
 
 - The Horizon RC dashboard: full-screen FPV from an EasyCap or AV-to-HDMI capture card (found by itself), link readouts with data age, video and data recording.
 - Garage: vehicle type, then your cars, with arrows. Car setup and pairing; the setup page zooms to the front wheel for steering and the rear wheel for throttle.

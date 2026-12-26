@@ -21,8 +21,8 @@ Grab the latest files from **Releases**:
 
 | File | Goes on |
 |---|---|
-| `HorizonLongWave-1.1.1-Windows-setup.exe` | Your PC. Installs and adds a Start menu entry. |
-| `HorizonLongWave-1.1.1-Windows-portable.exe` | Your PC, without installing: just run it. |
+| `HorizonLongWave-1.1.2-Windows-setup.exe` | Your PC. Installs and adds a Start menu entry. |
+| `HorizonLongWave-1.1.2-Windows-portable.exe` | Your PC, without installing: just run it. |
 | `HorizonLongWave-transmitter-pico.uf2` | The transmitter Pico. Hold BOOTSEL while plugging in, then drop the file on the RPI-RP2 drive. |
 | `HorizonLongWave-transmitter-rp2350.uf2` | The transmitter, if it's a Pico 2 or another Pico-style RP2350 board. Same pins; the drive is called RP2350. |
 | `HorizonLongWave-receiver-rp2040-tiny.uf2` | The car's RP2040-Tiny, same way (BOOT button on the adapter). |
