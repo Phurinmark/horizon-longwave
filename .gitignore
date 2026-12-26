@@ -10,3 +10,8 @@ tools/car-render/car.glb
 app/desktop/dist/
 app/desktop/www/
 app/tools/package*.json
+app/ios/*.xcodeproj/
+app/ios/Info.plist
+app/ios/dd/
+app/ios/ipa/
+shots-ios/

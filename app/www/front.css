@@ -110,7 +110,9 @@ body.full .drive-ui:hover { opacity:1; }
 .btn.danger { color:var(--red); }
 
 /* ---------- iPhone and iPad: touch, notch and home bar ---------- */
-html { touch-action:manipulation; overscroll-behavior:none; }
+html { touch-action:pan-x pan-y; overscroll-behavior:none; }
+body.native #vid { display:none; }
+html:has(body.native.hasvid[data-screen="drive"]), body.native.hasvid[data-screen="drive"], body.native.hasvid[data-screen="drive"] .stage { background:transparent !important; }
 .g-top, .s-top { top:max(22px, calc(env(safe-area-inset-top) + 8px)); left:max(28px, calc(env(safe-area-inset-left) + 8px)); }
 .s-card { top:max(24px, calc(env(safe-area-inset-top) + 8px)); right:max(28px, env(safe-area-inset-right)); }
 .arrow.left { left:max(20px, env(safe-area-inset-left)); } .arrow.right { right:max(20px, env(safe-area-inset-right)); }

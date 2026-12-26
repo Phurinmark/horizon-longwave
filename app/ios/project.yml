@@ -1,0 +1,32 @@
+# XcodeGen project: `xcodegen` in this folder writes HorizonLongWave.xcodeproj
+name: HorizonLongWave
+options:
+  deploymentTarget: { iOS: "17.0" }
+targets:
+  HorizonLongWave:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Assets.xcassets
+      - { path: native.js, buildPhase: resources }
+      - { path: ../www, type: folder, buildPhase: resources }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mark.horizonlongwave
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: "NO"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Long Wave
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        NSCameraUsageDescription: Shows the car's FPV video from your USB capture card.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIUserInterfaceStyle: Dark
+        UILaunchScreen: { UIColorName: LaunchBlack }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

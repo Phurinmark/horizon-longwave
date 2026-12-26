@@ -54,6 +54,31 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: app-windows, path: "app/desktop/dist/*.exe" }
 
+  app-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for iPad and iPhone (unsigned, for Sideloadly) and for the simulator
+        run: |
+          echo "window.HORIZON_VERSION = '$(cat VERSION)';" > app/www/version.js
+          cd app/ios && brew install -q xcodegen && xcodegen -q
+          V="MARKETING_VERSION=$(cat ../../VERSION) CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER"
+          xcodebuild -quiet -project HorizonLongWave.xcodeproj -scheme HorizonLongWave -configuration Release -sdk iphoneos -derivedDataPath dd $V build
+          xcodebuild -quiet -project HorizonLongWave.xcodeproj -scheme HorizonLongWave -configuration Debug -sdk iphonesimulator -derivedDataPath dd $V build
+          mkdir -p ipa/Payload && cp -r dd/Build/Products/Release-iphoneos/HorizonLongWave.app ipa/Payload/
+          cd ipa && zip -qry "HorizonLongWave-$(cat ../../../VERSION)-iPad-iPhone.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: app-ios, path: "app/ios/ipa/*.ipa" }
+      - name: Run it on iPad and iPhone simulators with a pretend transmitter
+        run: app/ios/simtest.sh app/ios/dd/Build/Products/Debug-iphonesimulator/HorizonLongWave.app shots-ios
+      - name: Keep the latest simulator screenshots on the screenshots-ios branch
+        if: always() && github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+        run: |
+          cd shots-ios
+          git init -q -b screenshots-ios && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Simulator screenshots for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots-ios
+
   app-screenshots:
     runs-on: ubuntu-24.04
     steps:
@@ -77,7 +102,7 @@ jobs:
   release:
     # every push to main publishes the version in VERSION as a GitHub release (tag v<VERSION>)
     if: github.ref == 'refs/heads/main'
-    needs: [firmware, app-windows]
+    needs: [firmware, app-windows, app-ios]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
