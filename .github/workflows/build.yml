@@ -23,10 +23,12 @@ jobs:
           git -C $HOME/pico-sdk submodule update --init --depth 1 lib/tinyusb
       - name: Protocol test
         run: gcc -Wall firmware/test/test_protocol.c -Ifirmware/common -o test_protocol && ./test_protocol
+      - name: I2C probe test
+        run: gcc -Wall firmware/test/test_i2c_probe.c -Ifirmware/common -o test_i2c_probe && ./test_i2c_probe
       - name: Build transmitter and receiver
         env: { PICO_SDK_PATH: /home/runner/pico-sdk }
         run: |
-          for b in transmitter receiver; do
+          for b in transmitter receiver i2c_scan; do
             cmake -S firmware/$b -B build/$b -DCMAKE_BUILD_TYPE=Release
             cmake --build build/$b -j4
           done
@@ -36,6 +38,7 @@ jobs:
           cp build/transmitter/hlw_transmitter.uf2 out/HorizonLongWave-transmitter-pico.uf2
           cp build/transmitter-rp2350/hlw_transmitter.uf2 out/HorizonLongWave-transmitter-rp2350.uf2
           cp build/receiver/hlw_receiver.uf2 out/HorizonLongWave-receiver-rp2040-tiny.uf2
+          cp build/i2c_scan/hlw_i2c_scan.uf2 out/HorizonLongWave-i2c-scan-rp2040-tiny.uf2
       - uses: actions/upload-artifact@v4
         with: { name: firmware, path: out/*.uf2 }
 

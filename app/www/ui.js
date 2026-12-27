@@ -13,6 +13,9 @@ const Cars = {
 };
 App.set = (k, v) => { App.cfg[k] = v; Link.set(k, v); Cars.save(); };
 
+// why the car can't find its IMU, in the order of IMU_WHY_* in firmware/common/protocol.h
+const IMU_WHY = ['', 'No answer: check power, GND', 'SDA (GP14) stuck low', 'SCL (GP15) stuck low', 'SDA and SCL swapped', 'Unknown chip', 'Found, setup failed'];
+
 const UI = (() => {
   const STATE = ['Disarmed', 'Armed', 'Failsafe'], STATE_KEY = ['disarmed', 'armed', 'failsafe'];
   const pct = v => Math.round(v) + '%', us = v => (v > 0 ? '+' : '') + Math.round(v) + ' µs';
@@ -189,7 +192,7 @@ const UI = (() => {
         `<div class="set act"><label>Test Rumble${IB}</label><div class="note">One rough-ground buzz, a bump and a hard hit.</div><button class="btn small" id="bRumbleTest">Test</button></div>` },
     { name: 'Assist', html: () => tiles('assist') + '<h3>Sensor check</h3>' +
         live('scYaw', 'Yaw Rate', 'How fast the car is rotating, from the IMU.') + live('scAs', 'Assist Correction', 'Steering the assist is adding right now.') +
-        live('scRough', 'Road Roughness', 'Bumps the car feels.') + info('scImu', 'IMU', 'Reported by the car.') + calBox() },
+        live('scRough', 'Road Roughness', 'Bumps the car feels.') + info('scImu', 'IMU', 'Reported by the car, which looks again twice a second while disarmed. SDA is GP14 and SCL is GP15.') + calBox() },
     { name: 'Radio', html: () => radioBox() + '<h3>Signal</h3>' + info('iSig', 'At the Car', 'RSSI and SNR of the transmitter, as the car hears it.') + info('iSigTx', 'At the Transmitter', 'The car\'s replies, as the transmitter hears them.') +
         info('iRate', 'Link', 'Control packets per second, and how many arrive.') },
     { name: 'Car', html: () => `<div class="set wide act"><label for="carName">Name${IB}</label><div class="note">What the car is called in the garage.</div><div class="profnew"><input class="txt" id="carName" maxlength="30" autocomplete="off"></div></div>` +
@@ -446,7 +449,7 @@ const UI = (() => {
       liveBar('scYaw', t.lnk ? t.yaw / 360 : 0, t.lnk ? Math.round(t.yaw) + ' °/s' : '--');
       liveBar('scAs', t.lnk ? t.asp / 100 : 0, t.lnk ? (t.asp > 0 ? '+' : '') + t.asp + '%' : '--');
       liveBar('scRough', t.lnk ? t.ro / 255 : 0, t.lnk ? Math.round(t.ro / 2.55) + '%' : '--');
-      set('scImu', !t.lnk ? 'No link' : t.imu ? (t.cal ? 'Calibrating…' : 'OK') : 'Not found');
+      set('scImu', !t.lnk ? 'No link' : t.imu ? (t.cal ? 'Calibrating…' : 'OK') : IMU_WHY[t.imuWhy] || 'Not found');
     } else if (name === 'Radio') {
       const r = Link.raw || {};
       set('iSig', t.lnk ? r.rssi + ' dBm · ' + r.snr + ' dB · ' + t.lq + '%' : 'No link');

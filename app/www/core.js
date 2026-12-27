@@ -140,7 +140,7 @@ const Link = (() => {
       age: live ? Math.round(now - L.rawT) : undefined, pr: live && r.per ? Math.round(1000 / r.per) : 0,
       sf: r.sf, bw: r.bw, pw: r.pw, ch: [ch(I.steer), ch(App.driving ? I.thr : 0)],
       asp: live ? r.asp : 0, as: live && Math.abs(r.asp) > 3 ? 1 : 0, ro: live ? r.ro : 0, bu: live ? r.bu : 0, im: live ? r.im : 0, yaw: live ? r.yaw : 0,
-      imu: !!(r.status & 4), cal: !!(r.status & 8)
+      imu: !!(r.status & 4), cal: !!(r.status & 8), imuWhy: r.status >> 5
     };
     if (L.ok || window.HORIZON_DEMO) App.lastTel = now;
   }, 20);

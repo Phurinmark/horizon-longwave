@@ -7,6 +7,7 @@
 #include "pico/unique_id.h"
 #include "hardware/pwm.h"
 #include "hardware/i2c.h"
+#include "i2c_probe.h"
 #include "hardware/clocks.h"
 #include "protocol.h"
 #include "sx1278.h"
@@ -55,11 +56,16 @@ static int to_us(float cmd, int trim, int ep_neg, int ep_pos, bool rev) {
     return 1500 + trim + (int)lroundf(cmd * 5.0f * ep);   // 100 % = 500 us
 }
 
-// ---------- IMU (LSM6DS3 / LSM6DS3TR-C) ----------
-static uint8_t imu_addr;
+// ---------- IMU (LSM6DS3 / LSM6DS3TR-C / LSM6DSO, same registers) ----------
+static uint8_t imu_addr, imu_why;   // imu_why goes to the app
 static bool imu_ok;
 static bool imu_w(uint8_t r, uint8_t v) { uint8_t b[2] = {r, v}; return i2c_write_timeout_us(i2c1, imu_addr, b, 2, false, 2000) == 2; }
 static bool imu_init(void) {
+    imu_addr = 0;
+    ip_begin(PIN_SDA, PIN_SCL);
+    bool sda = gpio_get(PIN_SDA), scl = gpio_get(PIN_SCL);
+    imu_why = !sda ? IMU_WHY_SDA_LOW : !scl ? IMU_WHY_SCL_LOW : IMU_WHY_NO_ANSWER;
+    if (!sda || !scl) return false;
     i2c_init(i2c1, 400000);
     gpio_set_function(PIN_SDA, GPIO_FUNC_I2C); gpio_set_function(PIN_SCL, GPIO_FUNC_I2C);
     gpio_pull_up(PIN_SDA); gpio_pull_up(PIN_SCL);
@@ -67,12 +73,22 @@ static bool imu_init(void) {
         uint8_t r = 0x0F, who = 0;
         if (i2c_write_timeout_us(i2c1, a, &r, 1, true, 2000) != 1) continue;
         if (i2c_read_timeout_us(i2c1, a, &who, 1, false, 2000) != 1) continue;
-        if (who == 0x69 || who == 0x6A) { imu_addr = a; break; }
+        if (who == 0x69 || who == 0x6A || who == 0x6C) { imu_addr = a; break; }
+        imu_why = IMU_WHY_CHIP;
     }
-    if (!imu_addr) return false;
-    return imu_w(0x12, 0x44)       // CTRL3_C: block data update, auto-increment
+    if (!imu_addr) {
+        if (imu_why == IMU_WHY_NO_ANSWER) {
+            ip_begin(PIN_SCL, PIN_SDA);
+            if (ip_who(PIN_SCL, PIN_SDA, 0x6A) > 0 || ip_who(PIN_SCL, PIN_SDA, 0x6B) > 0) imu_why = IMU_WHY_SWAPPED;
+        }
+        return false;
+    }
+    imu_why = IMU_WHY_SETUP;
+    bool ok = imu_w(0x12, 0x44)       // CTRL3_C: block data update, auto-increment
         && imu_w(0x10, 0x6C)       // CTRL1_XL: 416 Hz, +-8 g
         && imu_w(0x11, 0x64);      // CTRL2_G: 416 Hz, 500 dps
+    if (ok) imu_why = IMU_WHY_NONE;
+    return ok;
 }
 // gyro in deg/s, accel in g
 static bool imu_read(float g[3], float a[3]) {
@@ -104,7 +120,13 @@ static void start_calibration(void) { calibrating = true; calib_n = 0; calib_sum
 
 static void imu_step(float dt) {
     float g[3], a[3];
-    if (!imu_ok || !imu_read(g, a)) { yaw_dps = 0; return; }
+    static int misses;
+    if (!imu_ok || !imu_read(g, a)) {
+        yaw_dps = 0;
+        if (imu_ok && ++misses >= 100) { imu_ok = false; misses = 0; }   // gone for half a second: report it and look again
+        return;
+    }
+    misses = 0;
     float gz = g[2];
     if (calibrating) {
         calib_sum += gz;
@@ -184,7 +206,7 @@ static void send_telem(uint8_t seq) {
     b[0] = PKT_TELEM; b[1] = (uint8_t)st.lid; b[2] = (uint8_t)(st.lid >> 8); b[3] = seq;
     b[4] = (uint8_t)(int8_t)(rssi < -128 ? -128 : rssi); b[5] = (uint8_t)(int8_t)snr4; b[6] = lq;
     b[7] = (uint8_t)((armed ? ST_ARMED : 0) | (failsafe ? ST_FAILSAFE : 0) | (imu_ok ? ST_IMU_OK : 0) |
-                     (calibrating ? ST_CALIB : 0) | (need_rearm ? ST_NEED_REARM : 0));
+                     (calibrating ? ST_CALIB : 0) | (need_rearm ? ST_NEED_REARM : 0) | (imu_ok ? 0 : imu_why << ST_IMU_WHY_SHIFT));
     b[8] = (uint8_t)(int8_t)lroundf(clampf(assist_corr * 100, -100, 100));
     b[9] = rough; b[10] = bump; b[11] = impact;
     b[12] = (uint8_t)(int8_t)lroundf(clampf(yaw_dps / 4, -127, 127));
@@ -251,13 +273,11 @@ int main(void) {
     defaults();
     rx_store_t saved;
     if (store_load(&saved, sizeof saved, STORE_MAGIC) && hlw_radio_valid(saved.radio)) st = saved;
-    imu_ok = imu_init();
-    if (imu_ok) start_calibration();
     while (!sx_init(&PINS)) sleep_ms(100);
     apply_radio(st.radio);
     const hlw_radio_t DEF = {HLW_DEF_SF, HLW_DEF_BW, HLW_DEF_POWER};
 
-    uint32_t next_imu = now_ms();
+    uint32_t next_imu = now_ms(), imu_try_ms = now_ms();
     last_pkt_ms = now_ms(); lq_ms = now_ms();
     while (true) {
         radio_poll();
@@ -278,6 +298,11 @@ int main(void) {
         if ((int32_t)(t - next_imu) >= 0) {
             next_imu += 5;                                    // 200 Hz
             if ((int32_t)(t - next_imu) > 50) next_imu = t + 5;
+            // The chip needs up to 35 ms after power-up, so keep looking. Only while disarmed: a stuck bus would delay the radio.
+            if (!imu_ok && !armed && t - imu_try_ms > 500) {
+                imu_try_ms = t; imu_ok = imu_init();
+                if (imu_ok) start_calibration();
+            }
             imu_step(0.005f);
             outputs();
         }

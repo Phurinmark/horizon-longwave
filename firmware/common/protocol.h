@@ -49,6 +49,8 @@ enum {
 #define ST_IMU_OK     0x04
 #define ST_CALIB      0x08
 #define ST_NEED_REARM 0x10
+#define ST_IMU_WHY_SHIFT 5         // top 3 bits: why the IMU is missing
+enum { IMU_WHY_NONE, IMU_WHY_NO_ANSWER, IMU_WHY_SDA_LOW, IMU_WHY_SCL_LOW, IMU_WHY_SWAPPED, IMU_WHY_CHIP, IMU_WHY_SETUP };
 
 // ---------- car settings (ids are shared with the app) ----------
 enum {

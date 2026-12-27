@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.13)
+set(PICO_BOARD waveshare_rp2040_tiny CACHE STRING "")
+include(pico_sdk_import.cmake)
+project(hlw_i2c_scan C CXX ASM)
+set(CMAKE_C_STANDARD 11)
+pico_sdk_init()
+
+add_executable(hlw_i2c_scan main.c)
+target_include_directories(hlw_i2c_scan PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../common)
+target_link_libraries(hlw_i2c_scan pico_stdlib)
+pico_enable_stdio_usb(hlw_i2c_scan 1)
+pico_enable_stdio_uart(hlw_i2c_scan 0)
+pico_add_extra_outputs(hlw_i2c_scan)
